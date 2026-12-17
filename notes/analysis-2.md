@@ -45,8 +45,9 @@
 
 ## 5. 수정 파일 · 건드리지 않을 파일 · 영향 화면
 
-- 수정 파일: `catalog/shop_views.py` · `catalog/context_processors.py` · `templates/partials/header_extra.html`
-- 건드리지 않을 파일: `bakery/settings.py`(운영팀) · `catalog/templatetags/member.py`(불러 쓰기만) · 목록 · 상세 · 장바구니 · 주문 완료 템플릿 · `base.html` · `models.py` · `urls.py` · `views.py` · seed · `bakery/diagnostics.py` · `reservations/` 전체 · 테스트 · `harness/` · `docs/`
+- 수정 파일: `catalog/shop_views.py` · `catalog/context_processors.py` · `templates/partials/header_extra.html` · `catalog/templatetags/member.py`
+  - (수정 단계 보완) G2가 설정 참조 1곳을 요구한다. 배너 율을 넘기는 `context_processors.py`가 설정을 직접 읽으면 2곳이 되므로, `member.py`에 `member_rate(tier)`를 두어 설정을 읽는 유일한 곳으로 하고 `member_price()` · 배너가 이 함수를 쓴다. 사람이 승인함.
+- 건드리지 않을 파일: `bakery/settings.py`(운영팀) · 목록 · 상세 · 장바구니 · 주문 완료 템플릿 · `base.html` · `models.py` · `urls.py` · `views.py` · seed · `bakery/diagnostics.py` · `reservations/` 전체 · 테스트 · `harness/` · `docs/`
 - 함께 영향받는 화면: `context_processors.member`는 `bakery/settings.py:43`에서 모든 템플릿에 값을 넘기고, `header_extra.html`은 `base.html:57`이 모든 화면에 넣는다. 그래서 배너는 홈 · 목록 · 상세 · 장바구니 · 주문 완료와, 문제 3 쪽 화면인 픽업 예약 입력(`templates/reservations/new.html`) · 예약 완료(`done.html`)에도 보인다(템플릿 상속으로 읽은 것, 화면은 열어 보지 않음 — 추측).
 
 ## 6. 지킬 기능 체크리스트(`notes/keep-2.md`)에 없는 영향 기능
