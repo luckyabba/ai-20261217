@@ -17,3 +17,26 @@
 | 참고 | `reservations/views.py:51` | 줄 끝에 요일 번호 기준 주석을 달았다. 동작은 같고 범위 위반은 아니다 |
 | 참고 | `reservations/views.py:66` · `harness/CONTRACT-3.md` 영향 범위 표 | 「다른 날 예약은 한도에 세지 않는다」 · 「매장별 휴무 요일」은 새 기능이라 테스트가 없다. 측정에서는 통과했지만 테스트로 지켜지지 않는다. 이후 테스트 스킬로 보강을 권한다(이번 수정의 차단 사유 아님) |
 | 참고 | 검사 출력 `[알림]` | after 측정이 `fixed-2-dirty`다. 커밋한 뒤 `check.py 3 --label after --base fixed-2`를 다시 돌리면 기록이 깔끔해진다 |
+
+---
+
+# 두 번째 리뷰 (code-review · fixed-2 ~ HEAD)
+
+담당 서브에이전트가 diff를 읽고 낸 보고다. 테스트는 돌리지 않았다(통과 여부는 `check.py` 출력으로 따로 확인).
+
+## 결론
+Standards 필수 수정 0건 · 참고 1건 / Spec 필수 수정 0건 · 참고 0건. 필수 수정 없음.
+
+## Standards
+필수 수정: 없음 (수정 파일은 `reservations/views.py`만, 테스트 · harness 무변경)
+
+참고(냄새 판단, 확정 위반 아님)
+- possible Duplicated Code — `reservations/views.py:66`은 DB의 `pickup_at__date`(서울 날짜)로, `reservations/status.py:25`는 `timezone.localtime(pickup_at).date()`로 같은 「서울 날짜」를 자른다. `TIME_ZONE="Asia/Seoul"` · `USE_TZ=True`(`bakery/settings.py:59·61`)라 결과는 같다. 시간대 설정을 바꾸면 둘을 함께 봐야 한다. `status.py`는 수정 금지 파일이라 이번에 건드리지 않는 것이 맞다.
+
+## Spec
+필수 수정: 없음
+- RP1: `weekday()`가 월=0 … 일=6으로 규칙과 같아 E2(월요일 휴무) · E3(일요일 허용)이 규칙대로다.
+- RP6: `pickup_at__date=pickup_date`로 시각이 달라도 같은 날이면 더한다. E8(10+3>12 거절, 남은 2개) · E9(10+2=12 허용)가 규칙대로다. 08:00 서울 예약도 서울 날짜로 걸린다(코드 · 설정으로 확인).
+- 제약 1(우선순위 순서) · 제약 2(저장 · 알림) · 제약 3(문구 · 숫자) 그대로. 영향 범위 표와 변경이 일치한다.
+
+참고: 없음
